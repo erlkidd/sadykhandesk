@@ -46,7 +46,9 @@ class _InstallPageState extends State<InstallPage> {
       enableResizeEdges: windowManagerEnableResizeEdges,
       child: Container(
         child: Scaffold(
-            backgroundColor: Theme.of(context).colorScheme.background,
+            backgroundColor: Theme.of(context).brightness == Brightness.light
+                ? Colors.white
+                : const Color(0xFF18191E),
             body: DesktopTab(controller: tabController)),
       ),
     );

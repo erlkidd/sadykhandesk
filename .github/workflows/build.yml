@@ -1,0 +1,55 @@
+# Автор:  Бармин Артур
+# Дата:   11.12.2026
+# Задача: [GH-4] сборка SadykhanDesk на всех платформах
+# Зачем:  запуск урезанного flutter-build.yml RustDesk и публикация релиза с именами файлов бренда.
+name: Build SadykhanDesk
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Тег релиза"
+        required: true
+        default: "v1.4.9-1"
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/flutter-build.yml
+    secrets: inherit
+    with:
+      upload-artifact: true
+      upload-tag: ${{ github.event.inputs.tag || github.ref_name }}
+
+  release:
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - name: Rename assets rustdesk-* to sadykhandesk-*
+        run: |
+          set -e
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' > assets.txt
+          mkdir -p dl
+          while read -r a; do
+            case "$a" in
+              rustdesk-*)
+                n="sadykhandesk-${a#rustdesk-}"
+                gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "$a" -D dl --clobber
+                mv "dl/$a" "dl/$n"
+                gh release upload "$TAG" -R "$GITHUB_REPOSITORY" "dl/$n" --clobber
+                gh release delete-asset "$TAG" "$a" -R "$GITHUB_REPOSITORY" -y
+                rm -f "dl/$n"
+                ;;
+            esac
+          done < assets.txt
+          gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --prerelease=false --latest --title "SadykhanDesk $TAG"
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name'

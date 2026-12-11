@@ -385,6 +385,10 @@ pub fn check_ws(endpoint: &str) -> String {
         (format!("{}:{}", endpoint_host, dst_port), false)
     } else {
         let domain_path = if relay { "/ws/relay" } else { "/ws/id" };
+        // свой сервер за Funnel: wss и нестандартный порт, иначе клиент пойдет на :443
+        if endpoint_host == crate::config::BRAND_WS_HOST {
+            return format!("wss://{}:{}{}", endpoint_host, crate::config::BRAND_WS_PORT, domain_path);
+        }
         (format!("{}{}", endpoint_host, domain_path), true)
     };
     let protocol = if is_domain {

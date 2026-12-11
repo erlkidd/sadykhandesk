@@ -242,6 +242,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                         ),
                         style: TextStyle(
                           fontSize: 22,
+                          color: MyTheme.idColor,
                         ),
                       ).workaroundFreezeLinuxMint(),
                     ),
@@ -610,8 +611,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
                 colors: [
-                  Color.fromARGB(255, 226, 66, 188),
-                  Color.fromARGB(255, 244, 114, 124),
+                  Color(0xFF2FA89D),
+                  Color(0xFF21766E),
                 ],
               )),
               padding: EdgeInsets.all(20),

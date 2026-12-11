@@ -93,7 +93,9 @@ class _DesktopTabPageState extends State<DesktopTabPage> {
   Widget build(BuildContext context) {
     final tabWidget = Container(
         child: Scaffold(
-            backgroundColor: Theme.of(context).colorScheme.background,
+            backgroundColor: Theme.of(context).brightness == Brightness.light
+                ? Colors.white
+                : const Color(0xFF18191E),
             body: DesktopTab(
               controller: tabController,
               tail: Offstage(
